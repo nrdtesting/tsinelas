@@ -22,28 +22,39 @@ window.MENSAHE = {
 
     // The message after the 2nd and the 3rd chase (the one above is for the 1st)
     mensahe2: [
+      "Miss, gusto ko lang sabihin",
+      "na baka nga hindi talaga ako para dito.",
+    ],
+    mensahe3: [
+      "Ako si Pulido, at ito ang aking unang bara:",
+      "Tapat ka sa iniidolo, pero 'di sa idolohiya.",
+      "Isang daang taong nagtatae, tapos isa lang ang kubeta.",
+    ],
+    // These two show up when she plays it again (Ulitin)
+    mensahe4: [
       "Sinukat niya 'yung tsinelas.",
       "Hindi kasya. Kaya isasauli na lang.",
     ],
-    mensahe3: [
+    mensahe5: [
       "Hindi pa rin niya naisauli.",
       "Next time daw, ipapa-LBC na lang.",
     ],
 
-    // What the bird shouts from outside the screen
-    sigaw: "MISS! 'YUNG TSINELAS MO!",
+    // What it shouts from outside the screen. One for each chase, in order.
+    sigaw: ["MISS! 'YUNG TSINELAS MO!", "MISS! NAIWAN MO 'YUNG BAG MO SA BUS!"],
 
     // The banner it pulls through the air when nobody clicks it. It shows these in order.
     karatula: ["pindutin mo ako", "hello? dito po", "sige, ako na lang"],
   },
 
   // ---------------------------------------------------------------
-  // ANG HULING MENSAHE (sunset). IKAW ANG MAGSUSULAT NITO.
+  // ANG HULING MENSAHE (sunset). Puwede mo itong palitan kahit kailan.
   // Isulat sa loob ng " ". Puwedeng isa hanggang apat na linya.
-  // Habang walang laman, may putol-putol na kahon sa langit para makita mo kung saan lalabas.
   // ---------------------------------------------------------------
   huling_mensahe: [
-    "",
+    "Siguro nga,",
+    "ang pagkakatuto sa kung sino ka man",
+    "ay dapat gawin nang mag-isa.",
   ],
 
   // The tricycle getaway
@@ -61,6 +72,7 @@ window.MENSAHE = {
   ufo: {
     ha: "Ha?",
     bakit: "Bakit ako?!",
+    isa: "May mga bagay na dapat gawin nang mag-isa.",
     teka: "Teka...",
     mali: "Ay. Mali.",
     sorry: "Sorry po, maling kuha. Isasauli na po.",

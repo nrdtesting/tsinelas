@@ -27,7 +27,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 #card-close:focus-visible, #again:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #again:focus-visible { outline-color: var(--cream); }
 
-#shout { position: absolute; right: max(18px, 4vw); top: 30%; max-width: min(12em, 80vw); text-align: right; color: var(--cream); font-size: clamp(27px, 5vw, 50px); font-weight: 800; line-height: 1.08; pointer-events: none; text-shadow: 0 2px 3px rgba(70, 20, 5, .65), 0 6px 26px rgba(70, 20, 5, .55); }
+#shout { position: absolute; right: max(18px, 4vw); top: 30%; max-width: min(12em, 80vw); text-align: right; color: var(--cream); font-size: clamp(27px, 5vw, 50px); font-weight: 800; line-height: 1.08; text-wrap: balance; pointer-events: none; text-shadow: 0 2px 3px rgba(70, 20, 5, .65), 0 6px 26px rgba(70, 20, 5, .55); }
 #shout.go { animation: shout 2.7s both; }
 @keyframes shout { 0% { transform: translateX(110%) scale(.6); opacity: 0; } 10% { transform: translateX(0) scale(1.07); opacity: 1; } 16%, 76% { transform: none; opacity: 1; } 100% { transform: translateX(26%); opacity: 0; } }
 

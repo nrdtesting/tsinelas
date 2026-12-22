@@ -36,8 +36,8 @@
       this.next = null; this.dropShoe(); this.shoe.visible = false; this.shoeOn = 'foot'; this.gx = -a.halfW - (this.n ? 0.1 : 0.7); g.root.visible = g.hairRoot.visible = true; g.leftShoe = g.rightShoe = true;
       g.root.position.set(a.camX + this.gx, 0, 0); g.w = { run: 1, sprint: 0, look: 0 }; g.face.smile = 0.55; g.face.shock = 0; g.root.updateMatrixWorld(true); g.pose(); g.root.updateMatrixWorld(true); g.hairReset(); this.go('enter');
     }
-    /* the message after this chase: the first, second or third one */
-    words() { const m = say().taglagas, k = this.rounds.slice(0, this.n).filter((r) => r.who).length % 3, l = [m.mensahe, m.mensahe2, m.mensahe3][k]; return l && l.length ? l : m.mensahe; }
+    /* the message after this chase: the next one of the list. A replay goes on where the last round stopped. */
+    words() { const m = say().taglagas, all = [m.mensahe, m.mensahe2, m.mensahe3, m.mensahe4, m.mensahe5].filter((l) => l && l.length); this.told = (this.told || 0) + 1; return all[(this.told - 1) % all.length]; }
     /* ---- special scenes (js/scenes/*.js): they take over the story for 10 to 20 seconds ---- */
     prepareSpecial(r) { // when something goes wrong the scene is simply skipped
       const next = (this.next = { ...r, ok: false }), w = this.app.world; this.app.cast.scene(r.scene).then(async (sc) => { next.mood = r.mood || sc.mood || 'taglagas'; if (w.prepareMood) await w.prepareMood(next.mood); next.special = sc; next.ok = true; }).catch((e) => { console.warn('scene skipped: ' + r.scene, e); this.rounds.splice(this.n + 1, 1); this.prepare(); });
@@ -119,7 +119,7 @@
           if (this.shoeOn === 'taken' && s > this.grabbed + 0.35) this.go('chase');
           break;
         case 'chase': // both leave on the right
-          sprint = 1; speed = SPRINT + 0.5; cam = 3.3 * (1 - smooth(0.2, 2.2, s)); this.gx += (this.speed - a.camV) * dt; if (this.once('yell', P ? 0.9 : 1.2)) a.ui.yell(say().taglagas.sigaw);
+          sprint = 1; speed = SPRINT + 0.5; cam = 3.3 * (1 - smooth(0.2, 2.2, s)); this.gx += (this.speed - a.camV) * dt; if (this.once('yell', P ? 0.9 : 1.2)) { const y = [].concat(say().taglagas.sigaw); a.ui.yell(y[this.n % y.length]); }
           if (this.gx > W + 1.1) g.root.visible = g.hairRoot.visible = false; if (this.gone(1)) this.hide();
           if ((!this.on && !g.root.visible && s > 2.6) || s > 6) { this.hide(); g.root.visible = g.hairRoot.visible = false; a.ui.yell(null); this.go('quiet'); }
           break;
