@@ -68,3 +68,9 @@ body.ready #line { opacity: 0; transition: opacity .3s; } body.begun #loading, b
 .win button { margin-top: 16px; min-width: 120px; min-height: 44px; padding: 6px 20px; background: #d6d3cb; color: #111; border: 2px solid; border-color: #fff #55524c #55524c #fff; font: inherit; cursor: pointer; } .win button:active { border-color: #55524c #fff #fff #55524c; }
 #hud { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; image-rendering: pixelated; pointer-events: none; } #hud[hidden] { display: none; }
 .talk.far { background: #e4fff0; color: #0c3a33; }
+/* the sound button in the corner */
+#sound { position: fixed; z-index: 5; left: max(6px, env(safe-area-inset-left)); bottom: max(6px, env(safe-area-inset-bottom)); width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: none; color: #fff7e6; opacity: 0; cursor: pointer; filter: drop-shadow(0 1px 3px rgba(40, 14, 4, .75)); transition: opacity .6s; -webkit-tap-highlight-color: transparent; }
+body.begun #sound { opacity: .8; } #sound:hover, #sound:focus-visible { opacity: 1; } #sound[hidden], body.plain #sound { display: none; } #sound svg { display: block; width: 100%; height: 100%; } #sound .x, #sound.off .w { display: none; } #sound.off .x { display: block; }
+body.begun #sound.wait { animation: beat2 1.1s 5 alternate ease-in-out; } @keyframes beat2 { to { opacity: .35; } } @media (prefers-reduced-motion: reduce) { body.begun #sound.wait { animation: none; } }
+#credit { padding-left: 40px; padding-right: 40px; }
+#doodle:not([hidden]) ~ #sound { opacity: 0; pointer-events: none; transition: none; }

@@ -27,23 +27,30 @@
     prepare() {
       const r = this.rounds[this.n + 1]; if (!r) { this.next = { end: true, ok: false, mood: 'taglagas' }; const ok = () => (this.next.ok = true); this.app.world.prepareMood ? this.app.world.prepareMood('taglagas').then(ok, ok) : ok(); return; }
       if (r.scene) { this.prepareSpecial(r); return; }
-      const next = (this.next = { ...r, ok: false }), a = this.app; Promise.all([a.cast.get(r.who), a.world.prepareMood ? a.world.prepareMood(r.mood) : 0]).then(([c]) => { next.chaser = c; next.ok = true; }).catch(() => a.cast.get('bird').then((c) => { next.who = 'bird'; next.mood = 'taglagas'; next.chaser = c; next.ok = true; }));
+      const next = (this.next = { ...r, ok: false }), a = this.app; Promise.all([a.cast.get(r.who), a.world.prepareMood ? a.world.prepareMood(r.mood) : 0]).then(([c]) => { next.chaser = c; next.ok = true; a.cast.ahead(this.rounds[this.n + 2]); }).catch(() => a.cast.get('bird').then((c) => { next.who = 'bird'; next.mood = 'taglagas'; next.chaser = c; next.ok = true; }));
     }
     enter() {
       const a = this.app, g = a.girl, r = (this.round = this.next); for (const c of a.cast.all) c.root.visible = false;
       this.who = r.chaser; this.who.root.scale.setScalar(this.who.size ? this.who.size[a.portrait ? 'phone' : 'laptop'] : 1); this.who.onStep = (x, y, z, k) => this.stepped(x, y, z, k); this.setMood(r.mood); this.dusk = 0;
-      this.slow = 1; this.slowTo = 1; this.hold = 0; this.speed = RUN; a.camV = RUN; a.zoom = 1; a.lens(); this.gag = 0; this.on = false; this.banner.root.visible = this.banner.cord.visible = false; this.banner.root.scale.setScalar(this.view);
+      this.slow = 1; this.slowTo = 1; this.hold = 0; this.speed = RUN; a.camV = RUN; a.zoom = 1; a.lens(); this.gag = 0; this.on = false; this.saw(); this.banner.root.visible = this.banner.cord.visible = false; this.banner.root.scale.setScalar(this.view);
       this.next = null; this.dropShoe(); this.shoe.visible = false; this.shoeOn = 'foot'; this.gx = -a.halfW - (this.n ? 0.1 : 0.7); g.root.visible = g.hairRoot.visible = true; g.leftShoe = g.rightShoe = true;
       g.root.position.set(a.camX + this.gx, 0, 0); g.w = { run: 1, sprint: 0, look: 0 }; g.face.smile = 0.55; g.face.shock = 0; g.root.updateMatrixWorld(true); g.pose(); g.root.updateMatrixWorld(true); g.hairReset(); this.go('enter');
     }
-    /* the message after this chase: the next one of the list. A replay goes on where the last round stopped. */
-    words() { const m = say().taglagas, all = [m.mensahe, m.mensahe2, m.mensahe3, m.mensahe4, m.mensahe5].filter((l) => l && l.length); this.told = (this.told || 0) + 1; return all[(this.told - 1) % all.length]; }
+    /* the message after this chase: a random one she has not read yet. The first three of the list come before the others. */
+    words() {
+      const m = say().taglagas, all = [m.mensahe, m.mensahe2, m.mensahe3, m.mensahe4, m.mensahe5].map((l, i) => [i, l]).filter((x) => x[1] && x[1].length), M = K.memory, any = (l) => l[Math.floor(Math.random() * l.length)]; let left = all.filter((x) => !M.told.includes(x[0]));
+      if (!left.length) { const last = M.told[M.told.length - 1]; M.told = []; left = all.filter((x) => x[0] !== last); if (!left.length) left = all; } const own = left.filter((x) => x[0] < 3), [i, l] = any(own.length ? own : left); M.told.push(i); M.keep(); return l;
+    }
+    /* what it shouts: a random one, never the same twice in a row */
+    shout() { const l = [].concat(say().taglagas.sigaw), M = K.memory, o = l.filter((x) => x !== M.shout), t = (o.length ? o : l)[Math.floor(Math.random() * (o.length || l.length))]; M.shout = t; M.keep(); return t; }
+    /* remembers this scene; when everything has been seen it starts over */
+    saw() { const r = this.round, k = r.scene || r.who, M = K.memory; if (k === K.END) return; if (!M.seen.includes(k)) M.seen.push(k); if (M.seen.length >= Object.keys(K.CAST).length + Object.keys(K.SCENES).length - 1) M.seen = [k]; M.keep(); }
     /* ---- special scenes (js/scenes/*.js): they take over the story for 10 to 20 seconds ---- */
     prepareSpecial(r) { // when something goes wrong the scene is simply skipped
-      const next = (this.next = { ...r, ok: false }), w = this.app.world; this.app.cast.scene(r.scene).then(async (sc) => { next.mood = r.mood || sc.mood || 'taglagas'; if (w.prepareMood) await w.prepareMood(next.mood); next.special = sc; next.ok = true; }).catch((e) => { console.warn('scene skipped: ' + r.scene, e); this.rounds.splice(this.n + 1, 1); this.prepare(); });
+      const next = (this.next = { ...r, ok: false }), w = this.app.world; this.app.cast.scene(r.scene).then(async (sc) => { next.mood = r.mood || sc.mood || 'taglagas'; if (w.prepareMood) await w.prepareMood(next.mood); next.special = sc; next.ok = true; this.app.cast.ahead(this.rounds[this.n + 2]); }).catch((e) => { console.warn('scene skipped: ' + r.scene, e); this.rounds.splice(this.n + 1, 1); this.prepare(); });
     }
     enterSpecial() {
-      const a = this.app, g = a.girl, r = (this.round = this.next), sc = (this.special = r.special); for (const c of a.cast.all) c.root.visible = false; this.next = null; this.setMood(r.mood); this.calm(); a.zoom = 1; a.lens();
+      const a = this.app, g = a.girl, r = (this.round = this.next), sc = (this.special = r.special); this.saw(); for (const c of a.cast.all) c.root.visible = false; this.next = null; this.setMood(r.mood); this.calm(); a.zoom = 1; a.lens();
       this.gx = this.home; g.root.visible = g.hairRoot.visible = true; g.root.position.set(a.camX + this.gx, 0, 0); this.go('special'); sc.start(this); a.lens(); g.root.updateMatrixWorld(true); g.pose(); g.root.updateMatrixWorld(true); g.hairReset(); this.prepare();
     }
     endSpecial() { if (this.special) { this.special.stop(this); this.special = null; } this.big = 1; this.giant.scale.setScalar(1); this.giant.position.set(0, 0, 0); this.giant.updateMatrixWorld(true); this.app.ui.bubble(null); }
@@ -107,6 +114,7 @@
           break;
         }
         case 'turn': // "ha?" ... it turns around, she hears it
+          if (!this.next && s > 0.15) this.prepare(); // a quick tap must not delay the next scene
           { const out = clamp((-W * 0.55 - nose) / 0.5); cam = RUN - 1.75 * out * (this.gx < W * 0.42 ? 1 : 0); this.gx = Math.min(W * 0.48, this.gx + (this.speed - a.camV) * dt + (P ? 0.12 : 0.3) * this.view * dt); }
           if (this.once('look', 0.62)) g.time.look = 0.16;
           if (s > 0.62) { look = 1; speed = 2.05; }
@@ -119,7 +127,7 @@
           if (this.shoeOn === 'taken' && s > this.grabbed + 0.35) this.go('chase');
           break;
         case 'chase': // both leave on the right
-          sprint = 1; speed = SPRINT + 0.5; cam = 3.3 * (1 - smooth(0.2, 2.2, s)); this.gx += (this.speed - a.camV) * dt; if (this.once('yell', P ? 0.9 : 1.2)) { const y = [].concat(say().taglagas.sigaw); a.ui.yell(y[this.n % y.length]); }
+          sprint = 1; speed = SPRINT + 0.5; cam = 3.3 * (1 - smooth(0.2, 2.2, s)); this.gx += (this.speed - a.camV) * dt; if (this.once('yell', P ? 0.9 : 1.2)) a.ui.yell(this.shout());
           if (this.gx > W + 1.1) g.root.visible = g.hairRoot.visible = false; if (this.gone(1)) this.hide();
           if ((!this.on && !g.root.visible && s > 2.6) || s > 6) { this.hide(); g.root.visible = g.hairRoot.visible = false; a.ui.yell(null); this.go('quiet'); }
           break;
@@ -198,9 +206,8 @@
       const mood = this.next.end ? 'taglagas' : this.next.mood, l = SWEEPS[mood] || ['leaves']; this.sweep = { kind: l[Math.floor(Math.random() * l.length)], t: 0 }; this.go('leave');
     }
     change() {
-      const a = this.app; if (a.weather) a.weather.clear(); this.endSpecial(); if (!this.next.end) { this.n++; this.next.scene ? this.enterSpecial() : this.enter(); return; }
+      const a = this.app; if (a.weather) a.weather.clear(); if (this.special) { this.endSpecial(); this.calm(); } if (!this.next.end) { this.n++; this.next.scene ? this.enterSpecial() : this.enter(); return; }
       this.hide(); this.setMood('taglagas'); this.dusk = 1; a.zoom = 1; a.lens(); this.dropShoe(); this.shoe.visible = true; this.shoeOn = 'floor'; this.shoe.scale.setScalar(1); this.shoe.position.set(a.camX + (a.portrait ? 0.35 : 0.9), 0.021, 0.32); this.shoe.rotation.set(0, 0.7, 0); a.girl.root.position.x = this.shoe.position.x; this.go('done');
-      try { localStorage.setItem('tsinelas', '1'); } catch (e) { /* private window */ }
     }
     finish() { this.app.ui.ending(say().susunod.mensahe, say().susunod.ulit, () => this.replay()); }
     /* "Ulitin": fade out, a new order of animals and moods, and it starts again */

@@ -20,7 +20,7 @@ window.MENSAHE = {
     ],
     isara: "Habulin mo ulit",
 
-    // The message after the 2nd and the 3rd chase (the one above is for the 1st)
+    // More messages. After each chase she gets a random one she has not read yet.
     mensahe2: [
       "Miss, gusto ko lang sabihin",
       "na baka nga hindi talaga ako para dito.",
@@ -30,7 +30,7 @@ window.MENSAHE = {
       "Tapat ka sa iniidolo, pero 'di sa idolohiya.",
       "Isang daang taong nagtatae, tapos isa lang ang kubeta.",
     ],
-    // These two show up when she plays it again (Ulitin)
+    // These two only come after she has read the three above
     mensahe4: [
       "Sinukat niya 'yung tsinelas.",
       "Hindi kasya. Kaya isasauli na lang.",
@@ -40,7 +40,7 @@ window.MENSAHE = {
       "Next time daw, ipapa-LBC na lang.",
     ],
 
-    // What it shouts from outside the screen. One for each chase, in order.
+    // What it shouts from outside the screen. It picks a random one.
     sigaw: ["MISS! 'YUNG TSINELAS MO!", "MISS! NAIWAN MO 'YUNG BAG MO SA BUS!"],
 
     // The banner it pulls through the air when nobody clicks it. It shows these in order.

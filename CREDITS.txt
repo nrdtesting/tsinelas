@@ -7,8 +7,9 @@ Movement (running, sprinting, looking back)
 
 Girl (body, face, clothes, hair) - MakeHuman / MPFB community assets. License: CC0
 Trees, leaves, wood and sky - Poly Haven (polyhaven.com). License: CC0
+Birds (sound) - recordings by ezwa and jc from PDSounds.org, found on Wikimedia Commons. Public domain
 3D engine - three.js (threejs.org). License: MIT (full text below)
-Everything else was made for this site: the scenery and its moods, the water, all animals (bird, penguin,
+Everything else was made for this site: the scenery and its moods, the water, the other sounds, all animals (bird, penguin,
 pterodactyl, rhino, T. rex), the tricycle, the UFO, the Paint drawings, the pixel game, the preview picture and the story.
 
 ------------------------------------------------------------------------

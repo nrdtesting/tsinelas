@@ -18,13 +18,12 @@
       this.quad = new T.Mesh(new T.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.qs = new T.Scene(); this.qs.add(this.quad); this.qc = new T.Camera();
       Object.assign(this, K.makeFilm()); // the camera look: glow, sun rays, colours, grain
       this.level = 2; this.setLevel(this.level); addEventListener('resize', () => this.resize());
-      let first = true; try { first = !localStorage.getItem('tsinelas'); } catch (e) { /* private window */ }
-      this.cast = new K.Cast(this); const rounds = this.cast.plan(first), chaser = await this.cast.first(rounds); if (K.Weather) this.weather = new K.Weather(world); this.scene = new K.Story(this, rounds, chaser); mark('scene');
+      this.cast = new K.Cast(this); const rounds = this.cast.plan(true), chaser = await this.cast.first(rounds); if (K.Weather) this.weather = new K.Weather(world); this.scene = new K.Story(this, rounds, chaser); mark('scene');
       // a click or tap near the chaser counts too
       canvas.addEventListener('pointerdown', (e) => { const s = this.scene; s.tap(e.clientX, e.clientY); if (!s.on) return; const [x, y, k] = this.toScreen(s.who.middle.getWorldPosition(new T.Vector3())); if (Math.hypot(e.clientX - x, e.clientY - y) < Math.max(80, s.who.hitRadius * k * 1.3) || s.banner.hit(this, e.clientX, e.clientY)) s.click(); });
       this.ui.onBird = () => this.scene.click();
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
-      this.tick(1 / 60); await this.warm(); mark('warm');
+      this.tick(1 / 60); await this.warm(); if (rounds[0].special) await this.cast.polish(rounds[0].special); this.cast.ahead(rounds[1]); mark('warm');
     }
     /* Show everything once behind the loading dot, so nothing has to be prepared in the middle of the story. */
     async warm() {

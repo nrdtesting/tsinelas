@@ -23,8 +23,11 @@
     ufo: { files: ['js/scenes/ufo.js'], who: ['rex'], mood: 'buwan' },
     taho: { files: ['js/scenes/taho.js'], who: ['rhino'], mood: 'eklipse' },
   };
-  K.ORDER = ['tricycle', 'pixel', 'taho', 'ufo', 'budget', 'revenge', 'sunset']; // the order the visitor sees them in, after the normal chases
-  K.CHASES = 3; // normal chases before the special scenes
+  K.END = 'sunset'; // the ending
+  K.ENDS = [4, 6];  // the ending is always the 4th or the 6th scene. Everything before it is random
+
+  /* What she has already seen, so that a new round shows new things first. It is kept on her own phone only. */
+  K.memory = { seen: [], told: [], shout: '', get() { try { const m = JSON.parse(localStorage.getItem('tsinelas')); if (m && m.seen) Object.assign(this, { seen: m.seen, told: m.told || [], shout: m.shout || '' }); } catch (e) { /* private window */ } return this; }, keep() { try { localStorage.setItem('tsinelas', JSON.stringify({ seen: this.seen, told: this.told, shout: this.shout })); } catch (e) { /* private window */ } } };
 
   K.Cast = class {
     constructor(app) { this.app = app; this.jobs = {}; this.all = []; }
@@ -66,13 +69,25 @@
     }
     fast() { const f = this.app.speed; return (this.jobs.fast = this.jobs.fast || this.pass(f.mat).then(() => this.once([f.lines, f.leaf, f.dust]))); }
     /* The chaser and mood of the first round. If something cannot be loaded, the bird always works. */
-    async first(rounds) { const r = rounds[0], w = this.app.world; if (r.scene) { r.special = await this.scene(r.scene); if (w.prepareMood) await w.prepareMood(r.mood); return null; } try { const [c] = await Promise.all([this.get(r.who), w.prepareMood ? w.prepareMood(r.mood) : 0]); return c; } catch (e) { r.who = 'bird'; r.mood = 'taglagas'; return this.get('bird'); } }
-    /* The order of the rounds. The very first time it starts calm, with the bird in autumn. */
-    plan(first, last = {}) {
-      const mix = (l) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }, special = K.ORDER.filter((n) => K.SCENES[n]).map((n) => ({ scene: n, mood: K.SCENES[n].mood }));
-      let r; if (first) { const m = mix(['taginit', 'buwan', 'eklipse']); r = [{ who: 'bird', mood: 'taglagas' }, ...mix([{ who: 'penguin', mood: 'taglamig' }, ...['rhino', 'ptero', 'rex'].map((who, i) => ({ who, mood: m[i] }))])]; }
-      else { let who, mood; do who = mix(Object.keys(K.CAST)); while (who[0] === last.who || who[0] === 'bird'); do mood = mix(K.MOODS || ['taglagas']); while (K.MOODS && mood[0] === last.mood); r = who.map((w, i) => ({ who: w, mood: mood[i % mood.length] })); }
-      return [...(special.length ? r.slice(0, K.CHASES) : r), ...special];
+    async first(rounds) {
+      const r = rounds[0], w = this.app.world; const bird = () => { delete r.scene; r.who = 'bird'; r.mood = 'taglagas'; return this.get('bird'); };
+      try { if (r.scene) { r.special = await this.scene(r.scene); await w.prepareMood(r.mood); return null; } const [c] = await Promise.all([this.get(r.who), w.prepareMood(r.mood)]); return c; } catch (e) { console.warn('first scene skipped', e); return bird(); }
+    }
+    /* When the very first scene is a special one, it is prepared behind the opening screen. */
+    async polish(sc) { for (const c of Object.values(sc.who)) await this.warm(c.root); await this.fast(); if (sc.mat) await this.pass(sc.mat); if (sc.rehearse) await sc.rehearse(this); }
+    /* Downloads what a later scene needs, long before its turn, so a slow connection never has to wait. */
+    ahead(r) { if (!r) return; const c = r.scene ? K.SCENES[r.scene] : { files: [], who: [r.who] }; (async () => { for (const n of c.who || []) for (const f of K.CAST[n].files) await K.need(f); for (const f of c.files) await K.need(f); if (r.mood) await this.app.world.prepareMood(r.mood); })().catch(() => {}); }
+    /* The order of the rounds: everything is shuffled, new things come first, and the ending is the 4th or the 6th scene.
+       Each round has at least one normal chase, because that is where the messages are. */
+    plan(opening, last = {}) {
+      const mix = (l) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }, M = K.memory.get(), id = (r) => r.scene || r.who, prev = id(last);
+      const special = (r) => K.SCENES[r] !== undefined, all = [...Object.keys(K.CAST), ...Object.keys(K.SCENES).filter((n) => n !== K.END)], n = K.ENDS[Math.floor(Math.random() * K.ENDS.length)] - 1;
+      const fresh = mix(all.filter((x) => !M.seen.includes(x))), old = mix(all.filter((x) => M.seen.includes(x))), line = [...fresh, ...old]; let pick = line.slice(0, n);
+      for (const kind of [(x) => !special(x), special]) if (!pick.some(kind)) pick[n - 1] = line.slice(n).find(kind); // always a chase and always a special scene
+      let tries = 0; do pick = mix(pick); while (++tries < 60 && (pick[0] === prev || (opening && pick[0] === 'revenge'))); // the scene with all five animals is too heavy to be the very first thing to download
+      const r = pick.map((x) => (special(x) ? { scene: x, mood: K.SCENES[x].mood } : { who: x, mood: null }));
+      r.forEach((x, i) => { if (!x.mood) { const near = [i ? r[i - 1].mood : last.mood, r[i + 1] && r[i + 1].mood], l = mix(K.MOODS); x.mood = l.find((m) => !near.includes(m)) || l[0]; } }); // two scenes in a row never look the same because of this
+      return [...r, { scene: K.END, mood: K.SCENES[K.END].mood }];
     }
   };
 })((window.Kwento = window.Kwento || {}));
