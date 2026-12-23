@@ -15,12 +15,12 @@
   /* The special scenes: their files, the animals they need and their mood. They are added here one by one. */
   K.Scenes = {};
   K.SCENES = {
-    sunset: { files: ['js/scenes/sunset.js'], who: ['rex', 'rhino', 'ptero', 'penguin', 'bird'], mood: 'sunset' },
+    sunset: { files: ['js/data/moves/sit.js', 'js/scenes/sunset.js'], who: ['rex', 'rhino', 'ptero', 'penguin', 'bird'], mood: 'sunset' },
     budget: { files: ['js/scenes/budget.js'], who: ['rex'], mood: 'taglagas' },
     pixel: { files: ['js/scenes/pixel.js'], who: ['rex'], mood: 'taglagas' },
-    revenge: { files: ['js/scenes/revenge.js'], who: ['rex', 'rhino', 'ptero', 'penguin', 'bird'], mood: 'taginit' },
-    tricycle: { files: ['js/scenes/tricycle.js'], who: ['rex', 'penguin'], mood: 'taginit' },
-    ufo: { files: ['js/scenes/ufo.js'], who: ['rex'], mood: 'buwan' },
+    revenge: { files: ['js/data/moves/stand.js', 'js/scenes/revenge.js'], who: ['rex', 'rhino', 'ptero', 'penguin', 'bird'], mood: 'taginit' },
+    tricycle: { files: ['js/data/moves/sit.js', 'js/trike.js', 'js/scenes/tricycle.js'], who: ['rex', 'penguin'], mood: 'taginit' },
+    ufo: { files: ['js/data/moves/stand.js', 'js/ufo.js', 'js/scenes/ufo.js'], who: ['rex'], mood: 'buwan' },
     taho: { files: ['js/scenes/taho.js'], who: ['rhino'], mood: 'eklipse' },
   };
   K.END = 'sunset'; // the ending
@@ -78,8 +78,12 @@
     }
     /* When the very first scene is a special one, it is prepared behind the opening screen. */
     async polish(sc) { for (const c of Object.values(sc.who)) await this.warm(c.root); await this.fast(); if (sc.mat) await this.pass(sc.mat); if (sc.rehearse) await sc.rehearse(this); }
-    /* Downloads what a later scene needs, long before its turn, so a slow connection never has to wait. */
-    ahead(r) { if (!r) return; const c = r.scene ? K.SCENES[r.scene] : { files: [], who: [r.who] }; (async () => { for (const n of c.who || []) for (const f of K.CAST[n].files) await K.need(f); for (const f of c.files) await K.need(f); if (r.mood) await this.app.world.prepareMood(r.mood); })().catch(() => {}); }
+    /* Everything one scene needs from the internet. */
+    async fetch(r) { const c = r.scene ? K.SCENES[r.scene] : { files: [], who: [r.who] }; for (const n of c.who || []) for (const f of K.CAST[n].files) await K.need(f); for (const f of c.files) await K.need(f); if (r.mood !== 'taglagas') await K.need('js/data/moods/' + r.mood + '.js'); }
+    /* Downloads the whole visit at once, right at the beginning, so a bad signal later does not matter. */
+    async fetchAll(rounds) { for (const r of rounds) try { await this.fetch(r); } catch (e) { /* it is asked for again when its turn comes */ } }
+    /* Lets the graphics card prepare the weather of the scene after the next one. */
+    ahead(r) { if (r && r.mood) this.app.world.prepareMood(r.mood).catch(() => {}); }
     /* The order of the rounds: everything is shuffled, new things come first, and the ending is the 4th or the 6th scene.
        Each round has at least one normal chase, because that is where the messages are. */
     plan(opening, last = {}) {

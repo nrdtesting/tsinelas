@@ -22,7 +22,7 @@
     get wet() { return this.who.kind === 'land' && this.who.lane.z < -0.8; }
 
     /* ---- rounds ---- */
-    start(rounds, chaser) { if (this.special) { this.endSpecial(); this.calm(); } this.app.ui.reset(); this.rounds = rounds; this.n = 0; this.fade = 0; this.fadeTo = 1; this.t = 0; this.next = { ...rounds[0], chaser }; this.next.scene ? this.enterSpecial() : this.enter(); }
+    start(rounds, chaser) { if (this.special) { this.endSpecial(); this.calm(); } this.app.ui.reset(); this.rounds = rounds; this.app.cast.fetchAll(rounds); this.n = 0; this.fade = 0; this.fadeTo = 1; this.t = 0; this.next = { ...rounds[0], chaser }; this.next.scene ? this.enterSpecial() : this.enter(); }
     /* Fetches the next chaser and mood in the background while this round is still going. */
     prepare() {
       const r = this.rounds[this.n + 1]; if (!r) { this.next = { end: true, ok: false, mood: 'taglagas' }; const ok = () => (this.next.ok = true); this.app.world.prepareMood ? this.app.world.prepareMood('taglagas').then(ok, ok) : ok(); return; }

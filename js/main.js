@@ -23,7 +23,7 @@
       canvas.addEventListener('pointerdown', (e) => { const s = this.scene; s.tap(e.clientX, e.clientY); if (!s.on) return; const [x, y, k] = this.toScreen(s.who.middle.getWorldPosition(new T.Vector3())); if (Math.hypot(e.clientX - x, e.clientY - y) < Math.max(80, s.who.hitRadius * k * 1.3) || s.banner.hit(this, e.clientX, e.clientY)) s.click(); });
       this.ui.onBird = () => this.scene.click();
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
-      this.tick(1 / 60); await this.warm(); if (rounds[0].special) await this.cast.polish(rounds[0].special); this.cast.ahead(rounds[1]); mark('warm');
+      this.tick(1 / 60); await this.warm(); if (rounds[0].special) await this.cast.polish(rounds[0].special); mark('warm');
     }
     /* Show everything once behind the loading dot, so nothing has to be prepared in the middle of the story. */
     async warm() {
