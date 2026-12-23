@@ -5,7 +5,7 @@
   'use strict';
   const T = THREE, V3 = T.Vector3, { clamp, lerp, smooth, rng } = K, WATER = -0.46;
   K.MOODS = ['taglagas', 'taglamig', 'taginit', 'buwan', 'eklipse'];
-  const rest = () => new Promise((ok) => { let done = false; const go = () => { if (!done) { done = true; ok(); } }; requestAnimationFrame(go); setTimeout(go, 70); }); // wait for the next frame
+  const rest = () => K.ready !== 'ok' ? new Promise((ok) => setTimeout(ok, 0)) : new Promise((ok) => { let done = false; const go = () => { if (!done) { done = true; ok(); } }; requestAnimationFrame(go); setTimeout(go, 70); }); // wait for the next frame
 
   /* ---------- the numbers of every mood. Colours are light, not paint: [red, green, blue] ----------
      sky: low = at the horizon, mid, top; lit / dim = bright and dark side of clouds; glow = around the sun or moon

@@ -29,6 +29,9 @@
   /* What she has already seen, so that a new round shows new things first. It is kept on her own phone only. */
   K.memory = { seen: [], told: [], shout: '', get() { try { const m = JSON.parse(localStorage.getItem('tsinelas')); if (m && m.seen) Object.assign(this, { seen: m.seen, told: m.told || [], shout: m.shout || '' }); } catch (e) { /* private window */ } return this; }, keep() { try { localStorage.setItem('tsinelas', JSON.stringify({ seen: this.seen, told: this.told, shout: this.shout })); } catch (e) { /* private window */ } } };
 
+  /* A short rest between two small preparations, so a running scene stays smooth. Behind the opening screen nothing is running yet, so no rest is needed. */
+  K.rest = () => new Promise((ok) => setTimeout(ok, K.ready === 'ok' ? 30 : 0));
+
   K.Cast = class {
     constructor(app) { this.app = app; this.jobs = {}; this.all = []; }
     get(name) { return (this.jobs[name] = this.jobs[name] || this.load(name).catch((e) => { this.jobs[name] = null; throw e; })); }
@@ -49,7 +52,7 @@
     }
     /* Prepares new things for the graphics card a bit at a time, so the running scene does not stutter. */
     async warm(root) {
-      const a = this.app, r = a.r, rest = () => new Promise((ok) => setTimeout(ok, 30)), seen = new Set(), maps = []; root.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) for (const v of [...Object.values(m), ...Object.values(m.uniforms || {}).map((u) => u.value)]) if (v && v.isTexture && !v.isRenderTargetTexture && !seen.has(v)) { seen.add(v); maps.push(v); } });
+      const a = this.app, r = a.r, rest = K.rest, seen = new Set(), maps = []; root.traverse((o) => { for (const m of o.material ? [].concat(o.material) : []) for (const v of [...Object.values(m), ...Object.values(m.uniforms || {}).map((u) => u.value)]) if (v && v.isTexture && !v.isRenderTargetTexture && !seen.has(v)) { seen.add(v); maps.push(v); } });
       for (const t of maps) { r.initTexture(t); await rest(); } const old = r.getRenderTarget(); r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.setRenderTarget(a.main); const job = r.compileAsync(root, a.cam, a.world.scene); r.setRenderTarget(old); await Promise.race([job, new Promise((ok) => setTimeout(ok, 6000))]);
       const list = []; root.traverse((o) => { if (o.isMesh || o.isPoints || o.isLine) list.push(o); }); await this.once(list);
     }
@@ -59,7 +62,7 @@
       for (const o of list) {
         const up = []; for (let p = o; p && p !== s; p = p.parent) { up.push([p, p.visible]); p.visible = true; } const cull = o.frustumCulled, old = r.getRenderTarget(), over = s.overrideMaterial, auto = r.shadowMap.autoUpdate; o.frustumCulled = false; o.layers.enable(5); cam.copy(a.cam, false); cam.layers.set(5); if (look) { s.overrideMaterial = look; r.shadowMap.autoUpdate = false; }
         try { r.setRenderTarget(t); r.render(s, cam); } finally { r.setRenderTarget(old); r.shadowMap.autoUpdate = auto; s.overrideMaterial = over; o.layers.disable(5); o.frustumCulled = cull; for (const [p, v] of up) p.visible = v; }
-        await new Promise((ok) => setTimeout(ok, 30));
+        await K.rest();
       }
     }
     /* The same for a look that covers the whole picture (blur, pixels, broken picture). */
@@ -71,7 +74,7 @@
     /* The chaser and mood of the first round. If something cannot be loaded, the bird always works. */
     async first(rounds) {
       const r = rounds[0], w = this.app.world; const bird = () => { delete r.scene; r.who = 'bird'; r.mood = 'taglagas'; return this.get('bird'); };
-      try { if (r.scene) { r.special = await this.scene(r.scene); await w.prepareMood(r.mood); return null; } const [c] = await Promise.all([this.get(r.who), w.prepareMood(r.mood)]); return c; } catch (e) { console.warn('first scene skipped', e); return bird(); }
+      try { if (r.scene) { const [sc] = await Promise.all([this.scene(r.scene), w.prepareMood(r.mood)]); r.special = sc; return null; } const [c] = await Promise.all([this.get(r.who), w.prepareMood(r.mood)]); return c; } catch (e) { console.warn('first scene skipped', e); return bird(); }
     }
     /* When the very first scene is a special one, it is prepared behind the opening screen. */
     async polish(sc) { for (const c of Object.values(sc.who)) await this.warm(c.root); await this.fast(); if (sc.mat) await this.pass(sc.mat); if (sc.rehearse) await sc.rehearse(this); }
